@@ -1,0 +1,18 @@
+# Full training on a Kaggle GPU (T4 16 GB or P100 16 GB).
+extends: base.yaml
+
+paths:
+  raw: /kaggle/tmp/raw                 # scratch disk: not limited to the 20 GB of /kaggle/working
+  dataset: /kaggle/tmp/surveillance
+  runs: /kaggle/working/runs
+  artifacts: /kaggle/working/artifacts
+  results: /kaggle/working/results
+
+data:
+  stride: {train: 5, val: 5, test: 5}  # neighbouring frames are redundant
+  crowdhuman: true                     # adds 15,000 varied images; MOT17 alone has only 4 scenes
+  keep_archives: false
+
+train:
+  epochs: 40
+  patience: 10

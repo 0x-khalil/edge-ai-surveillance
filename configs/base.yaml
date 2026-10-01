@@ -1,0 +1,85 @@
+# Defaults shared by every run. smoke.yaml and kaggle.yaml override parts of this file.
+seed: 0
+
+paths:
+  raw: data/raw            # downloaded archives
+  dataset: data/surveillance  # generated YOLO-format dataset
+  runs: runs               # training output
+  artifacts: artifacts     # exported models
+  results: results         # metrics, tables, plots, videos
+
+data:
+  # Whole sequences are assigned to one split. Splitting frames at random would put
+  # near-identical neighbouring frames in train and test and inflate every metric.
+  splits:
+    train: ["02", "04", "05", "10"]
+    val: ["11"]            # used for checkpoint selection only
+    test: ["09", "13"]     # never seen by training or checkpoint selection
+  stride: {train: 1, val: 5, test: 5}   # keep every n-th frame
+  limit: {train: null, val: null, test: null}
+  min_visibility: 0.25     # drop boxes that are more than 75% occluded
+  crowdhuman: false        # add CrowdHuman to the training split
+  crowdhuman_archives: [CrowdHuman_train01.zip, CrowdHuman_train02.zip, CrowdHuman_train03.zip]
+  crowdhuman_limit: null
+  keep_archives: true
+
+model:
+  weights: yolo11n.pt
+  imgsz: 640
+
+train:
+  epochs: 50
+  batch: auto              # auto = chosen from detected VRAM
+  workers: auto
+  patience: 15
+  optimizer: AdamW
+  lr0: 0.001
+  warmup_bias_lr: 0.0      # the library default of 0.1 is meant for SGD; with AdamW it makes
+                           # the class loss spike in the first epochs
+  freeze: 0
+  close_mosaic: 10
+
+eval:
+  conf: 0.001              # low threshold: mAP needs the full precision/recall curve
+  iou: 0.7
+
+inference:
+  conf: 0.1                # ByteTrack needs the low-confidence boxes as well
+  iou: 0.7
+
+tracker:
+  track_high_thresh: 0.4
+  track_low_thresh: 0.1
+  new_track_thresh: 0.5
+  track_buffer: 30
+  match_thresh: 0.8
+  fuse_score: true
+
+export:
+  opset: 17
+  calibration_images: 128  # drawn from the training split, never from val/test
+
+benchmark:
+  images: 100              # images timed per round
+  warmup: 20
+  rounds: 3                # configurations are interleaved across rounds
+  threads: auto            # auto = physical cores
+  accuracy_images: null    # null = whole test split
+  configs:
+    - {name: PyTorch FP32, backend: torch, precision: fp32, device: cuda}
+    - {name: PyTorch FP16, backend: torch, precision: fp16, device: cuda}
+    - {name: ONNX FP32, backend: onnx, precision: fp32, device: cuda}
+    - {name: ONNX FP16, backend: onnx, precision: fp16, device: cuda}
+    - {name: ONNX INT8, backend: onnx, precision: int8, device: cuda}
+    - {name: PyTorch FP32, backend: torch, precision: fp32, device: cpu}
+    - {name: ONNX FP32, backend: onnx, precision: fp32, device: cpu}
+    - {name: ONNX FP16, backend: onnx, precision: fp16, device: cpu}
+    - {name: ONNX INT8, backend: onnx, precision: int8, device: cpu}
+    - {name: OpenVINO FP32, backend: openvino, precision: fp32, device: cpu}
+    - {name: OpenVINO FP16, backend: openvino, precision: fp16, device: cpu}
+    - {name: OpenVINO INT8, backend: openvino, precision: int8, device: cpu}
+
+demo:
+  sequence: "09"
+  scene: configs/scenes/mot17_09.yaml
+  max_frames: null

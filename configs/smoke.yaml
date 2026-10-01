@@ -1,0 +1,20 @@
+# Lightweight end-to-end check for a local GPU: a small frame subset and a few epochs.
+extends: base.yaml
+
+paths:
+  results: results/smoke
+
+data:
+  stride: {train: 8, val: 15, test: 10}
+
+train:
+  epochs: 5
+  patience: 5
+  close_mosaic: 1
+
+export:
+  calibration_images: 64
+
+benchmark:
+  images: 60
+  warmup: 10

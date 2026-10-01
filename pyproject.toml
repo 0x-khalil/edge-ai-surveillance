@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edge-surveillance"
+version = "0.1.0"
+description = "Real-time person detection, tracking and analytics, optimised for edge inference"
+readme = "README.md"
+requires-python = ">=3.10"
+# Runtime dependencies live in requirements.txt so that Kaggle/Colab can keep their
+# preinstalled CUDA build of PyTorch. Installing this package never replaces torch.
+
+[project.scripts]
+edgesurv = "edge_surveillance.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,14 @@
+# Virtual line and restricted zone for MOT17-09 (static street-level camera, 1920x1080).
+# Coordinates are pixels of the original frame and refer to where people touch the ground.
+min_hits: 5
+lines:
+  - name: Walkway
+    # Reaches below the frame because the feet of nearby people are cut off at the border.
+    start: [1150, 690]
+    end: [1150, 1200]
+    margin: 10
+zones:
+  - name: Store entrance
+    polygon: [[1170, 610], [1600, 590], [1720, 670], [1170, 760]]
+    dwell_frames: 15      # half a second at 30 fps
+    grace_frames: 15
