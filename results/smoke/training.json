@@ -1,0 +1,66 @@
+{
+  "weights": "yolo11n.pt",
+  "imgsz": 640,
+  "minutes": 2.54,
+  "settings": {
+    "device": 0,
+    "batch": 16,
+    "workers": 4,
+    "epochs": 5,
+    "patience": 5,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "warmup_bias_lr": 0.0,
+    "freeze": 0,
+    "close_mosaic": 1
+  },
+  "data": {
+    "mot17": {
+      "train": {
+        "images": 394,
+        "boxes": 8928,
+        "sequences": [
+          "02",
+          "04",
+          "05",
+          "10"
+        ]
+      },
+      "val": {
+        "images": 60,
+        "boxes": 501,
+        "sequences": [
+          "11"
+        ]
+      },
+      "test": {
+        "images": 128,
+        "boxes": 1422,
+        "sequences": [
+          "09",
+          "13"
+        ]
+      }
+    }
+  },
+  "hardware": {
+    "platform": "local",
+    "os": "Windows 11",
+    "python": "3.13.14",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "physical_cores": 6,
+    "ram_gb": 15.8,
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "gpu_count": 1,
+    "vram_gb": 8.0,
+    "cuda_error": null,
+    "versions": {
+      "torch": "2.14.1+cu126",
+      "ultralytics": "8.4.255",
+      "onnx": "1.24.0",
+      "onnxruntime-gpu": "1.26.0",
+      "openvino": "2026.5.1",
+      "nncf": "3.5.0"
+    }
+  }
+}
