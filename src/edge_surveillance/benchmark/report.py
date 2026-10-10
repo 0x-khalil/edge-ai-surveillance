@@ -19,6 +19,23 @@ def _read(results: Path, name: str) -> dict | None:
     return json.loads(path.read_text()) if path.exists() else None
 
 
+def _load_benchmark(results: Path) -> dict | None:
+    """Read the benchmark and blank RAM values known to be wrong.
+
+    Early Linux runs used a counter that includes the parent process' peak. There, the lowest
+    value, shared by several configurations, is the parent's and not a measurement.
+    """
+    report = _read(results, "benchmark.json")
+    if report and "ram_source" not in report["protocol"]:
+        rows = [r for r in report["results"] if "error" not in r]
+        floor = min((r["ram_mb"] for r in rows), default=0)
+        affected = [r for r in rows if r["ram_mb"] - floor < 1]
+        if report["hardware"].get("os", "").startswith("Linux") and len(affected) > 1:
+            for row in affected:
+                row["ram_mb"] = None
+    return report
+
+
 def _table(header: list[str], rows: list[list[str]]) -> str:
     align = ["---"] + ["---:"] * (len(header) - 1)
     return "\n".join("| " + " | ".join(row) + " |" for row in [header, align, *rows])
@@ -35,10 +52,11 @@ def benchmark_table(report: dict) -> str:
                 rows.append([r["name"], f"not available: {r['error']}"] + [""] * 10)
                 continue
             gpu = "–" if r["gpu_mb"] is None else f"{r['gpu_mb']:.0f}"
+            ram = "n/a" if r["ram_mb"] is None else f"{r['ram_mb']:.0f}"
             rows.append(
                 [r["name"], f"{r['fps']:.1f}", f"{r['latency_ms']:.1f}"]
                 + [f"{r['latency_p95_ms']:.1f}", f"{r['inference_ms']:.1f}"]
-                + [f"{r['size_mb']:.1f}", f"{r['ram_mb']:.0f}", gpu]
+                + [f"{r['size_mb']:.1f}", ram, gpu]
                 + [f"{r[k]:.3f}" for k in ("map50", "map50_95", "precision_score", "recall")]
             )
         if rows:
@@ -218,7 +236,7 @@ def results_markdown(results: Path) -> str:
     tracking = _read(results, "tracking.json")
     if tracking:
         parts.append(f"### Tracking and counting\n\n{tracking_tables(tracking)}")
-    report = _read(results, "benchmark.json")
+    report = _load_benchmark(results)
     if report:
         p = report["protocol"]
         parts.append(
@@ -240,7 +258,7 @@ def results_markdown(results: Path) -> str:
 def build_report(cfg: dict, readme: str | None = None) -> str:
     """Write tables and plots; optionally replace the marked section of a README."""
     results = Path(cfg["paths"]["results"])
-    report = _read(results, "benchmark.json")
+    report = _load_benchmark(results)
     if report:
         import matplotlib
 

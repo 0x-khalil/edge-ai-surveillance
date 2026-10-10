@@ -1,0 +1,59 @@
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 3, "frame": 15, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 6, "frame": 15, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 8, "frame": 23, "frames_inside": 15}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 2, "frame": 102}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 2, "frame": 117, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 8, "frame": 117, "frames_inside": 93}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 3, "frame": 122, "frames_inside": 106}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 6, "frame": 122, "frames_inside": 106}
+{"type": "line_crossing", "line": "Walkway", "direction": "in", "track_id": 1, "frame": 145}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 2, "frame": 149, "frames_inside": 31}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 2, "frame": 168, "frames_inside": 15}
+{"type": "line_crossing", "line": "Walkway", "direction": "in", "track_id": 7, "frame": 177}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 22, "frame": 181, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 19, "frame": 185, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 24, "frame": 196, "frames_inside": 18}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 15, "frame": 212}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 2, "frame": 218, "frames_inside": 49}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 29, "frame": 229, "frames_inside": 15}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 20, "frame": 231}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 19, "frame": 241, "frames_inside": 55}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 24, "frame": 242, "frames_inside": 48}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 22, "frame": 243, "frames_inside": 61}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 20, "frame": 247, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 29, "frame": 250, "frames_inside": 20}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 28, "frame": 251}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 42, "frame": 270}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 25, "frame": 271}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 23, "frame": 275}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 15, "frame": 287, "frames_inside": 15}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 7, "frame": 289}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 15, "frame": 307, "frames_inside": 19}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 47, "frame": 317, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 48, "frame": 325, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 23, "frame": 334, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 20, "frame": 345, "frames_inside": 97}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 50, "frame": 347, "frames_inside": 16}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 7, "frame": 368, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 47, "frame": 371, "frames_inside": 53}
+{"type": "line_crossing", "line": "Walkway", "direction": "in", "track_id": 47, "frame": 375}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 29, "frame": 377, "frames_inside": 16}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 50, "frame": 381, "frames_inside": 34}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 60, "frame": 397, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 48, "frame": 397, "frames_inside": 71}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 29, "frame": 402, "frames_inside": 25}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 61, "frame": 406, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 23, "frame": 411, "frames_inside": 76}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 60, "frame": 439, "frames_inside": 41}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 7, "frame": 440, "frames_inside": 71}
+{"type": "line_crossing", "line": "Walkway", "direction": "out", "track_id": 56, "frame": 443}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 68, "frame": 453, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 56, "frame": 459, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 68, "frame": 469, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 25, "frame": 484, "frames_inside": 16}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 73, "frame": 487, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 71, "frame": 490, "frames_inside": 15}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 60, "frame": 495, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 61, "frame": 497, "frames_inside": 90}
+{"type": "zone_intrusion", "zone": "Store entrance", "track_id": 76, "frame": 515, "frames_inside": 15}
+{"type": "zone_exit", "zone": "Store entrance", "track_id": 71, "frame": 519, "frames_inside": 28}

@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 import pytest
 
-from edge_surveillance.benchmark.report import END, START, build_report
+from edge_surveillance.benchmark.report import END, START, _load_benchmark, build_report
 from edge_surveillance.config import load_config
 from edge_surveillance.data import crowdhuman, mot17
 from edge_surveillance.hardware import training_settings
@@ -85,6 +85,17 @@ def test_training_settings_follow_vram():
     assert training_settings(base | {"vram_gb": 8.0})["batch"] == 16
     assert training_settings(base | {"vram_gb": 14.7})["batch"] == 32  # a Kaggle T4
     assert training_settings(base | {"gpu": None, "vram_gb": 0.0})["device"] == "cpu"
+
+
+def test_inherited_linux_ram_values_are_blanked(tmp_path):
+    rows = [{"ram_mb": v} for v in (967.2, 967.2, 1158.0)]
+    report = {"hardware": {"os": "Linux 6"}, "protocol": {}, "results": rows}
+    (tmp_path / "benchmark.json").write_text(json.dumps(report))
+    values = [r["ram_mb"] for r in _load_benchmark(tmp_path)["results"]]
+    assert values == [None, None, 1158.0]
+    report["protocol"]["ram_source"] = "per-process peak"
+    (tmp_path / "benchmark.json").write_text(json.dumps(report))
+    assert _load_benchmark(tmp_path)["results"][0]["ram_mb"] == 967.2
 
 
 def test_report_handles_failures_and_updates_readme(tmp_path):

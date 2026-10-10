@@ -22,10 +22,13 @@ def peak_rss_mb() -> float:
     """High-water mark of this process' physical memory."""
     if sys.platform == "win32":
         return psutil.Process().memory_info().peak_wset / 2**20
+    if sys.platform.startswith("linux"):
+        # Not ru_maxrss: Linux carries the parent's peak over into a new child process.
+        status = Path("/proc/self/status").read_text()
+        return int(status.split("VmHWM:")[1].split()[0]) / 2**10
     import resource
 
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return peak / 2**20 if sys.platform == "darwin" else peak / 2**10
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20  # macOS reports bytes
 
 
 def gpu_used_mb() -> float:

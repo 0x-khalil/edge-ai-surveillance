@@ -161,6 +161,7 @@ def benchmark(cfg: dict) -> dict:
             "accuracy_images": len(images),
             "background_load": load,
             "machine_was_busy": busy,
+            "ram_source": "per-process peak",
         },
         "results": rows,
     }

@@ -23,7 +23,7 @@ detecting a heavily hidden person counts as a false positive.
 mAP follows the COCO matching rule: predictions are visited by descending confidence and each takes the
 best free target. Precision and recall are given at the confidence with the best F1. The evaluator is
 separate from the Ultralytics validator because it must also score ONNX Runtime and OpenVINO. On the
-validation split with square input, both agree: mAP50 0.7602 / 0.7602 and mAP50-95 0.5373 / 0.5367.
+validation split of the local run with square input, both agree: mAP50 0.7602 / 0.7602 and mAP50-95 0.5373 / 0.5367.
 
 ## Tracking and events
 
@@ -54,6 +54,8 @@ MOTChallenge leaderboard.
 - FPS is 1000 / median end-to-end latency (pre-processing + inference + NMS). It excludes video decoding,
   tracking and drawing.
 - RAM is the peak physical memory of the whole process, including the Python runtime and libraries.
+  The Kaggle run used a Linux counter that also contains the parent process' peak (967 MB). Its CPU
+  values are therefore shown as n/a; the counter has since been replaced.
 - GPU memory is the increase in memory in use on the device, because Windows does not report it per
   process. Other programs can shift it.
 - PyTorch model size is the serialised weights at the executed precision. Ultralytics stores checkpoints
@@ -66,4 +68,5 @@ MOTChallenge leaderboard.
 - The pretrained weights come from COCO, which contains many street scenes, but not MOT17.
 - ByteTrack uses motion only. After a long occlusion, a person usually receives a new id, so the number
   of unique tracks overestimates the number of people.
-- CPU results depend on AVX-512 VNNI support, which the test machine has and older CPUs lack.
+- INT8 speed-ups on the CPU depend on its instruction set. The laptop's i5-11400H supports AVX-512 VNNI;
+  results on the older Kaggle server CPU are clearly less favourable.

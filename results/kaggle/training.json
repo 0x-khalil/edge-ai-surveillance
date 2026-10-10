@@ -1,0 +1,70 @@
+{
+  "weights": "yolo11n.pt",
+  "imgsz": 640,
+  "minutes": 93.85,
+  "settings": {
+    "device": 0,
+    "batch": 32,
+    "workers": 4,
+    "epochs": 40,
+    "patience": 10,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "warmup_bias_lr": 0.0,
+    "freeze": 0,
+    "close_mosaic": 10
+  },
+  "data": {
+    "mot17": {
+      "train": {
+        "images": 629,
+        "boxes": 14208,
+        "sequences": [
+          "02",
+          "04",
+          "05",
+          "10"
+        ]
+      },
+      "val": {
+        "images": 180,
+        "boxes": 1514,
+        "sequences": [
+          "11"
+        ]
+      },
+      "test": {
+        "images": 255,
+        "boxes": 2828,
+        "sequences": [
+          "09",
+          "13"
+        ]
+      }
+    },
+    "crowdhuman": {
+      "images": 15000,
+      "boxes": 339565
+    }
+  },
+  "hardware": {
+    "platform": "kaggle",
+    "os": "Linux 6.18.67+",
+    "python": "3.13.16",
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "physical_cores": 2,
+    "ram_gb": 31.3,
+    "gpu": "Tesla T4",
+    "gpu_count": 1,
+    "vram_gb": 14.6,
+    "cuda_error": null,
+    "versions": {
+      "torch": "2.11.0+cu130",
+      "ultralytics": "8.4.255",
+      "onnx": "1.24.0",
+      "onnxruntime-gpu": "1.32.0",
+      "openvino": "2026.5.1",
+      "nncf": "3.5.0"
+    }
+  }
+}

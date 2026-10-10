@@ -1,0 +1,61 @@
+{
+  "sequences": {
+    "MOT17-09": {
+      "frames": 525,
+      "mota": 0.6467605633802818,
+      "idf1": 0.5901278976818545,
+      "precision": 0.8729446935724963,
+      "recall": 0.7676995305164319,
+      "id_switches": 49,
+      "gt_tracks": 26,
+      "predicted_tracks": 52
+    },
+    "MOT17-13": {
+      "frames": 750,
+      "mota": 0.3343068201339976,
+      "idf1": 0.43482912332838036,
+      "precision": 0.8826934207987652,
+      "recall": 0.3929737158563821,
+      "id_switches": 75,
+      "gt_tracks": 110,
+      "predicted_tracks": 108
+    }
+  },
+  "analytics": {
+    "sequence": "MOT17-09",
+    "predicted": {
+      "people": {
+        "unique_tracks": 53,
+        "peak": 16
+      },
+      "lines": {
+        "Walkway": {
+          "in": 3,
+          "out": 9
+        }
+      },
+      "zones": {
+        "Store entrance": {
+          "alerts": 26
+        }
+      }
+    },
+    "ground_truth": {
+      "people": {
+        "unique_tracks": 26,
+        "peak": 13
+      },
+      "lines": {
+        "Walkway": {
+          "in": 3,
+          "out": 10
+        }
+      },
+      "zones": {
+        "Store entrance": {
+          "alerts": 17
+        }
+      }
+    }
+  }
+}

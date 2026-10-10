@@ -7,106 +7,126 @@ run on top. The model is exported to ONNX and OpenVINO and measured in FP32, FP1
 ![Demo: tracked people, a counting line and a restricted zone](docs/demo.gif)
 
 *Held-out MOT17-09 sequence. The orange line counts passers-by per direction; people who stay in the
-red zone for half a second trigger an alert. Full video: [results/smoke/demo.mp4](results/smoke/demo.mp4).*
+red zone for half a second trigger an alert. Full video: [results/kaggle/demo.mp4](results/kaggle/demo.mp4).*
 
 ## Results
 
-**OpenVINO INT8 runs the full detection step at 84.6 FPS on a laptop CPU, 4.7 times as fast as PyTorch
-FP32 on the same CPU, with a file 3.1 times smaller and mAP50-95 lower by 0.003.**
-With tracking and event analytics included, the CPU pipeline processes the 1080p demo sequence at a median
-of 54 FPS (video decoding and drawing excluded).
+**Fine-tuning on MOT17 and CrowdHuman raises mAP50 on unseen scenes from 0.613 to 0.697 and mAP50-95 from
+0.337 to 0.401. OpenVINO INT8 keeps that accuracy (0.401), shrinks the model from 10.0 to 3.2 MB and is
+the fastest CPU option: 2.5 times as fast as PyTorch on a Kaggle CPU, 4.7 times on a laptop.**
 
-These numbers come from the lightweight local run (`configs/smoke.yaml`), which verifies the pipeline:
-5 epochs on 394 images from four scenes. **That is too little data to improve on the COCO-pretrained
-weights, which still score higher on unseen scenes** (mAP50 0.618 against 0.537). The speed, size and
-quantization comparisons do not depend on this; the accuracy level does. The
-[Kaggle notebook](#full-training-on-kaggle) runs the full training with 15,000 additional CrowdHuman
-images. Its results are not included yet.
-
-All tables are generated from the JSON files in [results/smoke](results/smoke) by `edgesurv report`.
+The tables below come from the full run on Kaggle (Tesla T4, 2-core Xeon). Training stopped early after 36
+epochs; the best checkpoint is from epoch 26. All tables are generated from the JSON files in
+[results/kaggle](results/kaggle) by `edgesurv report`.
 
 <!-- results:start -->
-Training run: up to 5 epochs on 394 MOT17 images, 2.5 minutes on NVIDIA GeForce RTX 3070 Laptop GPU.
+Training run: up to 40 epochs on 629 MOT17 images and 15,000 CrowdHuman images, 93.8 minutes on Tesla T4.
 
-### Detection (128 images from unseen sequences)
+### Detection (255 images from unseen sequences)
 
 | Model | mAP50 | mAP50-95 | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: |
-| COCO-pretrained, all test images | 0.618 | 0.341 | 0.718 | 0.535 |
-| COCO-pretrained, MOT17-09 | 0.854 | 0.566 | 0.873 | 0.818 |
-| COCO-pretrained, MOT17-13 | 0.545 | 0.254 | 0.663 | 0.472 |
-| Fine-tuned, all test images | 0.537 | 0.285 | 0.668 | 0.454 |
-| Fine-tuned, MOT17-09 | 0.822 | 0.515 | 0.791 | 0.734 |
-| Fine-tuned, MOT17-13 | 0.429 | 0.191 | 0.597 | 0.370 |
+| COCO-pretrained, all test images | 0.613 | 0.337 | 0.742 | 0.522 |
+| COCO-pretrained, MOT17-09 | 0.848 | 0.557 | 0.878 | 0.802 |
+| COCO-pretrained, MOT17-13 | 0.538 | 0.249 | 0.683 | 0.450 |
+| Fine-tuned, all test images | 0.697 | 0.401 | 0.715 | 0.616 |
+| Fine-tuned, MOT17-09 | 0.899 | 0.650 | 0.874 | 0.809 |
+| Fine-tuned, MOT17-13 | 0.634 | 0.297 | 0.678 | 0.565 |
 
 ### Tracking and counting
 
 | Sequence | Frames | MOTA | IDF1 | Precision | Recall | ID switches | True tracks | Predicted tracks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| MOT17-09 | 525 | 0.533 | 0.593 | 0.941 | 0.574 | 27 | 26 | 33 |
-| MOT17-13 | 750 | 0.089 | 0.159 | 0.911 | 0.100 | 12 | 110 | 37 |
+| MOT17-09 | 525 | 0.647 | 0.590 | 0.873 | 0.768 | 49 | 26 | 52 |
+| MOT17-13 | 750 | 0.334 | 0.435 | 0.883 | 0.393 | 75 | 110 | 108 |
 
 Event counts on MOT17-09:
 
 | Event count | System | Ground truth |
 | --- | ---: | ---: |
-| Unique people | 34 | 26 |
-| Peak people in view | 11 | 13 |
+| Unique people | 53 | 26 |
+| Peak people in view | 16 | 13 |
 | Line “Walkway”, in | 3 | 3 |
-| Line “Walkway”, out | 7 | 10 |
-| Zone “Store entrance”, alerts | 14 | 17 |
+| Line “Walkway”, out | 9 | 10 |
+| Zone “Store entrance”, alerts | 26 | 17 |
 
 ### Edge optimization benchmark
 
-Batch 1, 640×640 input, 6 CPU threads, median of 3 × 60 images. Latency includes pre- and post-processing. Accuracy uses 128 test images.
+Batch 1, 640×640 input, 2 CPU threads, median of 3 × 100 images. Latency includes pre- and post-processing. Accuracy uses 255 test images.
 
-**GPU: NVIDIA GeForce RTX 3070 Laptop GPU**
-
-| Configuration | FPS | Latency (ms) | p95 (ms) | Inference only (ms) | Size (MB) | RAM (MB) | GPU mem (MB) | mAP50 | mAP50-95 | Precision | Recall |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| PyTorch FP32 | 72.7 | 13.8 | 19.9 | 10.0 | 10.0 | 1046 | 257 | 0.537 | 0.285 | 0.668 | 0.454 |
-| PyTorch FP16 | 64.9 | 15.4 | 19.8 | 11.4 | 5.0 | 1282 | 241 | 0.538 | 0.285 | 0.666 | 0.454 |
-| ONNX FP32 | 105.0 | 9.5 | 11.0 | 6.3 | 10.2 | 965 | 221 | 0.536 | 0.285 | 0.668 | 0.454 |
-| ONNX FP16 | 105.1 | 9.5 | 15.6 | 6.3 | 5.1 | 1160 | 227 | 0.538 | 0.285 | 0.662 | 0.455 |
-| ONNX INT8 | 54.9 | 18.2 | 21.1 | 14.9 | 3.1 | 972 | 289 | 0.524 | 0.272 | 0.659 | 0.448 |
-
-**CPU: 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz**
+**GPU: Tesla T4**
 
 | Configuration | FPS | Latency (ms) | p95 (ms) | Inference only (ms) | Size (MB) | RAM (MB) | GPU mem (MB) | mAP50 | mAP50-95 | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| PyTorch FP32 | 18.2 | 55.0 | 58.6 | 50.7 | 10.0 | 624 | – | 0.536 | 0.285 | 0.667 | 0.454 |
-| ONNX FP32 | 29.5 | 33.9 | 37.8 | 29.6 | 10.2 | 183 | – | 0.536 | 0.285 | 0.667 | 0.454 |
-| ONNX FP16 | 31.6 | 31.6 | 35.3 | 27.6 | 5.1 | 195 | – | 0.536 | 0.284 | 0.666 | 0.452 |
-| ONNX INT8 | 43.8 | 22.8 | 25.4 | 19.1 | 3.1 | 136 | – | 0.526 | 0.273 | 0.683 | 0.448 |
-| OpenVINO FP32 | 40.3 | 24.8 | 35.7 | 21.3 | 10.3 | 198 | – | 0.536 | 0.285 | 0.667 | 0.454 |
-| OpenVINO FP16 | 42.2 | 23.7 | 27.7 | 20.3 | 5.4 | 194 | – | 0.536 | 0.285 | 0.667 | 0.453 |
-| OpenVINO INT8 | 84.6 | 11.8 | 13.9 | 8.4 | 3.2 | 188 | – | 0.534 | 0.282 | 0.652 | 0.460 |
+| PyTorch FP32 | 55.2 | 18.1 | 19.3 | 11.6 | 10.0 | 1158 | 242 | 0.697 | 0.401 | 0.715 | 0.616 |
+| PyTorch FP16 | 53.1 | 18.8 | 21.3 | 11.6 | 5.0 | 1362 | 226 | 0.695 | 0.400 | 0.712 | 0.615 |
+| ONNX FP32 | 51.1 | 19.6 | 20.3 | 12.6 | 10.2 | 1058 | 188 | 0.697 | 0.401 | 0.715 | 0.616 |
+| ONNX FP16 | 68.8 | 14.5 | 15.5 | 7.4 | 5.1 | 1318 | 194 | 0.694 | 0.400 | 0.711 | 0.615 |
+| ONNX INT8 | 44.6 | 22.4 | 24.2 | 14.8 | 3.1 | 1068 | 256 | 0.691 | 0.396 | 0.713 | 0.621 |
+
+**CPU: Intel(R) Xeon(R) CPU @ 2.00GHz**
+
+| Configuration | FPS | Latency (ms) | p95 (ms) | Inference only (ms) | Size (MB) | RAM (MB) | GPU mem (MB) | mAP50 | mAP50-95 | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PyTorch FP32 | 8.4 | 119.1 | 125.7 | 112.4 | 10.0 | n/a | – | 0.697 | 0.401 | 0.715 | 0.616 |
+| ONNX FP32 | 15.2 | 65.8 | 69.9 | 56.0 | 10.2 | n/a | – | 0.697 | 0.401 | 0.715 | 0.616 |
+| ONNX FP16 | 16.7 | 60.0 | 63.8 | 50.0 | 5.1 | n/a | – | 0.695 | 0.400 | 0.711 | 0.615 |
+| ONNX INT8 | 14.3 | 70.2 | 74.1 | 60.0 | 3.1 | n/a | – | 0.676 | 0.385 | 0.723 | 0.591 |
+| OpenVINO FP32 | 15.8 | 63.3 | 66.7 | 54.6 | 10.3 | n/a | – | 0.697 | 0.401 | 0.715 | 0.616 |
+| OpenVINO FP16 | 15.8 | 63.2 | 66.2 | 54.7 | 5.4 | n/a | – | 0.697 | 0.401 | 0.713 | 0.616 |
+| OpenVINO INT8 | 21.1 | 47.4 | 49.7 | 38.3 | 3.2 | n/a | – | 0.696 | 0.401 | 0.730 | 0.599 |
 <!-- results:end -->
 
-![Accuracy against latency](results/smoke/tradeoff.png)
-![Latency by configuration](results/smoke/latency.png)
+CPU memory is n/a because the counter used in this run was faulty on Linux. The laptop run has valid
+values: about 620 MB for PyTorch and under 200 MB for ONNX Runtime and OpenVINO.
+
+![Accuracy against latency](results/kaggle/tradeoff.png)
+![Latency by configuration](results/kaggle/latency.png)
+
+### The same comparison on a laptop
+
+The local run used an RTX 3070 Laptop GPU and an Intel i5-11400H with 6 threads. Its model has the same
+architecture but only five epochs of training, so **only speed is comparable**, not accuracy.
+
+| Configuration | Laptop GPU (FPS) | Kaggle T4 (FPS) | Laptop CPU (FPS) | Kaggle CPU (FPS) |
+|---|---:|---:|---:|---:|
+| PyTorch FP32 | 72.7 | 55.2 | 18.2 | 8.4 |
+| PyTorch FP16 | 64.9 | 53.1 | – | – |
+| ONNX FP32 | 105.0 | 51.1 | 29.5 | 15.2 |
+| ONNX FP16 | 105.1 | 68.8 | 31.6 | 16.7 |
+| ONNX INT8 | 54.9 | 44.6 | 43.8 | 14.3 |
+| OpenVINO FP32 | – | – | 40.3 | 15.8 |
+| OpenVINO FP16 | – | – | 42.2 | 15.8 |
+| OpenVINO INT8 | – | – | 84.6 | 21.1 |
+
+Including tracking and event analytics, the laptop CPU processes the 1080p demo sequence at a median of
+54 FPS with OpenVINO INT8 (video decoding and drawing excluded). Details:
+[results/smoke/RESULTS.md](results/smoke/RESULTS.md).
 
 ### What the measurements show
 
 | Target | Recommended | Why |
 |---|---|---|
-| Intel CPU | OpenVINO INT8 | Fastest CPU option by a factor of two, with almost no loss in accuracy |
-| CPU without OpenVINO | ONNX INT8 | 1.5 times as fast as ONNX FP32; costs 0.012 mAP50-95 |
-| NVIDIA GPU | ONNX FP16 | As fast as ONNX FP32 at half the file size, same accuracy |
+| Intel CPU | OpenVINO INT8 | Fastest CPU option on both machines, at most 0.003 lower mAP50-95 |
+| NVIDIA GPU | ONNX FP16 | Fastest or joint fastest on both GPUs, half the file size, same accuracy |
 
-- **The runtime matters before precision does.** Changing only the runtime, still in FP32, makes the CPU
-  1.6 (ONNX Runtime) to 2.2 times (OpenVINO) as fast as PyTorch.
-- **INT8 is a CPU optimization here.** On the GPU, the INT8 model takes almost twice as long as FP32.
-  The likely reason is that ONNX Runtime's CUDA provider has few integer kernels, so the model mostly
-  adds conversions. TensorRT, which was not tested, is the usual route to INT8 on NVIDIA GPUs.
-- **FP16 saves space, not time.** It halves the file. Neither GPU nor CPU latency improves clearly.
-  A model this small probably does not keep the GPU busy enough at batch size 1.
-- **The INT8 method matters.** NNCF for OpenVINO loses 0.003 mAP50-95, ONNX Runtime's MinMax calibration
-  0.012, with the same calibration images and nearly the same layers kept in floating point.
-- **Memory follows the framework, not the model.** PyTorch needs about 620 MB of RAM on the CPU, ONNX
-  Runtime and OpenVINO under 200 MB.
-- **Tracking is limited by the detector.** On MOT17-13, filmed from a vehicle with many small and distant
-  people, recall is only 0.10. A larger input size or model is the first thing to try there.
+- **More varied data and longer training made the difference.** Five epochs on 394 MOT17 frames scored *below* the pretrained
+  model (mAP50 0.537 against 0.618). With 15,000 CrowdHuman images added and longer training, the
+  fine-tuned model is ahead on both test sequences. The gain is mostly recall (0.522 to 0.616).
+- **INT8 gains depend on the CPU.** OpenVINO INT8 is 2.1 times as fast as OpenVINO FP32 on the laptop but
+  1.3 times on the Kaggle CPU. ONNX INT8 is faster than ONNX FP32 on the laptop and *slower* on Kaggle.
+  A likely reason is hardware support for 8-bit arithmetic (AVX-512 VNNI), which the laptop has.
+  Always benchmark on the target device.
+- **The INT8 method matters.** NNCF for OpenVINO loses no mAP50-95, ONNX Runtime's MinMax calibration
+  0.016 on the CPU, with the same calibration images and nearly the same layers kept in floating point.
+- **INT8 does not help on these GPUs.** It is the slowest GPU configuration on both. The likely reason is
+  that ONNX Runtime's CUDA provider has few integer kernels. TensorRT was not tested.
+- **FP16 always halves the file, but does not always save time.** On the T4, ONNX FP16 is 1.3 times as fast
+  as FP32; on the RTX 3070 they are equal.
+- **Tracking identities are the weakest part.** Line counts are close to the truth (3 of 3 in, 9 of 10 out),
+  but 26 people produce 53 unique tracks and the zone raises 26 alerts instead of 17. ByteTrack uses
+  motion only, so a person often receives a new id after an occlusion. Appearance-based
+  re-identification is the logical next step.
 
 ## How it works
 
@@ -180,7 +200,8 @@ zones in pixels; see [configs/scenes/mot17_09.yaml](configs/scenes/mot17_09.yaml
 4. Unzip the resulting `edge_surveillance_results.zip` into `results/kaggle/` and run
    `edgesurv report --set paths.results=results/kaggle --readme README.md`.
 
-The full configuration adds 15,000 CrowdHuman images and trains for up to 40 epochs. The notebook
+The full configuration adds 15,000 CrowdHuman images and trains for up to 40 epochs. On a T4,
+training took 94 minutes. The notebook
 detects the GPU, checks that it works, and chooses batch size and worker count from it.
 After changing the source, regenerate the notebook with `python scripts/build_notebook.py`.
 
