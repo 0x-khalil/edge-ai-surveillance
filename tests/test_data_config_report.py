@@ -65,7 +65,7 @@ def test_crowdhuman_conversion(tmp_path):
     np.testing.assert_allclose([float(v) for v in label], [0, 0.1, 0.5, 0.2, 0.8], atol=1e-6)
 
 
-@pytest.mark.parametrize("name", ["base", "smoke", "kaggle"])
+@pytest.mark.parametrize("name", ["base", "smoke", "kaggle", "laptop"])
 def test_shipped_configs_have_disjoint_splits(name):
     splits = load_config(f"configs/{name}.yaml")["data"]["splits"]
     sequences = [s for split in splits.values() for s in split]

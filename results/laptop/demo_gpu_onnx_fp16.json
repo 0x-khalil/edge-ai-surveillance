@@ -1,0 +1,26 @@
+{
+  "source": "MOT17-09",
+  "runtime": {
+    "backend": "onnx",
+    "precision": "fp16",
+    "device": "cuda"
+  },
+  "frames": 525,
+  "source_fps": 30.0,
+  "pipeline_fps_median": 65.3,
+  "people": {
+    "unique_tracks": 52,
+    "peak": 16
+  },
+  "lines": {
+    "Walkway": {
+      "in": 3,
+      "out": 9
+    }
+  },
+  "zones": {
+    "Store entrance": {
+      "alerts": 24
+    }
+  }
+}

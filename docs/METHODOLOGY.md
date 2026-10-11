@@ -61,6 +61,7 @@ MOTChallenge leaderboard.
 - PyTorch model size is the serialised weights at the executed precision. Ultralytics stores checkpoints
   in FP16, so the checkpoint's file size would understate the FP32 model.
 - CPU and GPU load from other programs is measured first. Above 20%, the report carries a warning.
+  GPU load is scaled by its clock speed, because an idle GPU runs at a fraction of its maximum clock.
 
 ## Limitations
 
@@ -69,4 +70,5 @@ MOTChallenge leaderboard.
 - ByteTrack uses motion only. After a long occlusion, a person usually receives a new id, so the number
   of unique tracks overestimates the number of people.
 - INT8 speed-ups on the CPU depend on its instruction set. The laptop's i5-11400H supports AVX-512 VNNI;
-  results on the older Kaggle server CPU are clearly less favourable.
+  the Kaggle server CPU gains
+  much less and loses more accuracy with ONNX INT8.

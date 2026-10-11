@@ -71,7 +71,7 @@ def detect_hardware() -> dict:
 
 
 def background_load(seconds: int = 5) -> dict:
-    """Average CPU and GPU utilisation caused by other programs while this process idles."""
+    """Average share of CPU and GPU capacity used by other programs while this process idles."""
     gpu = []
     try:
         import pynvml
@@ -84,7 +84,12 @@ def background_load(seconds: int = 5) -> dict:
     for _ in range(seconds):
         time.sleep(1)
         if handle:
-            gpu.append(pynvml.nvmlDeviceGetUtilizationRates(handle).gpu)
+            # Utilisation is relative to the current clock. An idle GPU runs at a fraction of its
+            # maximum, where drawing the desktop alone can show 30%: convert to full capacity.
+            clock = pynvml.nvmlDeviceGetClockInfo(handle, pynvml.NVML_CLOCK_GRAPHICS)
+            maximum = pynvml.nvmlDeviceGetMaxClockInfo(handle, pynvml.NVML_CLOCK_GRAPHICS)
+            busy = pynvml.nvmlDeviceGetUtilizationRates(handle).gpu
+            gpu.append(busy * clock / maximum)
     return {
         "cpu_percent": psutil.cpu_percent(),
         "gpu_percent": sum(gpu) / len(gpu) if gpu else None,

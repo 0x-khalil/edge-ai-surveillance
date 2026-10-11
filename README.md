@@ -13,7 +13,7 @@ red zone for half a second trigger an alert. Full video: [results/kaggle/demo.mp
 
 **Fine-tuning on MOT17 and CrowdHuman raises mAP50 on unseen scenes from 0.613 to 0.697 and mAP50-95 from
 0.337 to 0.401. OpenVINO INT8 keeps that accuracy (0.401), shrinks the model from 10.0 to 3.2 MB and is
-the fastest CPU option: 2.5 times as fast as PyTorch on a Kaggle CPU, 4.7 times on a laptop.**
+the fastest CPU option: 2.5 times as fast as PyTorch on a Kaggle CPU, 5.3 times on a laptop (80 FPS).**
 
 The tables below come from the full run on Kaggle (Tesla T4, 2-core Xeon). Training stopped early after 36
 epochs; the best checkpoint is from epoch 26. All tables are generated from the JSON files in
@@ -77,52 +77,61 @@ Batch 1, 640×640 input, 2 CPU threads, median of 3 × 100 images. Latency inclu
 | OpenVINO INT8 | 21.1 | 47.4 | 49.7 | 38.3 | 3.2 | n/a | – | 0.696 | 0.401 | 0.730 | 0.599 |
 <!-- results:end -->
 
-CPU memory is n/a because the counter used in this run was faulty on Linux. The laptop run has valid
-values: about 620 MB for PyTorch and under 200 MB for ONNX Runtime and OpenVINO.
+CPU memory is n/a because the counter used in this run was faulty on Linux. The laptop run below has valid
+values.
 
 ![Accuracy against latency](results/kaggle/tradeoff.png)
 ![Latency by configuration](results/kaggle/latency.png)
 
-### The same comparison on a laptop
+### The same models on a laptop
 
-The local run used an RTX 3070 Laptop GPU and an Intel i5-11400H with 6 threads. Its model has the same
-architecture but only five epochs of training, so **only speed is comparable**, not accuracy.
+The model files from Kaggle, measured on an RTX 3070 Laptop GPU and an Intel i5-11400H (6 threads) with the
+same 255 test images (`configs/laptop.yaml`):
 
-| Configuration | Laptop GPU (FPS) | Kaggle T4 (FPS) | Laptop CPU (FPS) | Kaggle CPU (FPS) |
-|---|---:|---:|---:|---:|
-| PyTorch FP32 | 72.7 | 55.2 | 18.2 | 8.4 |
-| PyTorch FP16 | 64.9 | 53.1 | – | – |
-| ONNX FP32 | 105.0 | 51.1 | 29.5 | 15.2 |
-| ONNX FP16 | 105.1 | 68.8 | 31.6 | 16.7 |
-| ONNX INT8 | 54.9 | 44.6 | 43.8 | 14.3 |
-| OpenVINO FP32 | – | – | 40.3 | 15.8 |
-| OpenVINO FP16 | – | – | 42.2 | 15.8 |
-| OpenVINO INT8 | – | – | 84.6 | 21.1 |
+| Device | Configuration | Laptop FPS | Kaggle FPS | Laptop mAP50-95 | Kaggle mAP50-95 | Laptop RAM (MB) |
+|---|---|---:|---:|---:|---:|---:|
+| GPU | PyTorch FP32 | 63.4 | 55.2 | 0.401 | 0.401 | 1055 |
+| GPU | PyTorch FP16 | 59.1 | 53.1 | 0.400 | 0.400 | 1290 |
+| GPU | ONNX FP32 | 91.6 | 51.1 | 0.401 | 0.401 | 970 |
+| GPU | ONNX FP16 | 92.3 | 68.8 | 0.400 | 0.400 | 1165 |
+| GPU | ONNX INT8 | 50.1 | 44.6 | 0.397 | 0.396 | 979 |
+| CPU | PyTorch FP32 | 15.2 | 8.4 | 0.401 | 0.401 | 633 |
+| CPU | ONNX FP32 | 25.1 | 15.2 | 0.401 | 0.401 | 192 |
+| CPU | ONNX FP16 | 26.4 | 16.7 | 0.400 | 0.400 | 205 |
+| CPU | ONNX INT8 | 35.2 | 14.3 | 0.397 | 0.385 | 145 |
+| CPU | OpenVINO FP32 | 42.0 | 15.8 | 0.401 | 0.401 | 206 |
+| CPU | OpenVINO FP16 | 42.3 | 15.8 | 0.401 | 0.401 | 203 |
+| CPU | OpenVINO INT8 | 80.2 | 21.1 | 0.401 | 0.401 | 197 |
 
-Including tracking and event analytics, the laptop CPU processes the 1080p demo sequence at a median of
-54 FPS with OpenVINO INT8 (video decoding and drawing excluded). Details:
-[results/smoke/RESULTS.md](results/smoke/RESULTS.md).
+Including tracking and event analytics, the laptop processes the 1080p demo sequence at a median of 55 FPS on
+the CPU (OpenVINO INT8) and 65 FPS on the GPU (ONNX FP16); video decoding and drawing are excluded.
+Laptop timings vary more than those on Kaggle: the medians of the three OpenVINO INT8 rounds range from 10.9
+to 15.4 ms. Full table: [results/laptop/RESULTS.md](results/laptop/RESULTS.md).
 
 ### What the measurements show
 
 | Target | Recommended | Why |
 |---|---|---|
-| Intel CPU | OpenVINO INT8 | Fastest CPU option on both machines, at most 0.003 lower mAP50-95 |
+| Intel CPU | OpenVINO INT8 | Fastest CPU option on both machines, less than 0.001 change in mAP50-95 |
 | NVIDIA GPU | ONNX FP16 | Fastest or joint fastest on both GPUs, half the file size, same accuracy |
 
-- **More varied data and longer training made the difference.** Five epochs on 394 MOT17 frames scored *below* the pretrained
+- **More varied data and longer training made the difference.** In the [smoke run](results/smoke/RESULTS.md),
+  five epochs on 394 MOT17 frames scored *below* the pretrained
   model (mAP50 0.537 against 0.618). With 15,000 CrowdHuman images added and longer training, the
   fine-tuned model is ahead on both test sequences. The gain is mostly recall (0.522 to 0.616).
-- **INT8 gains depend on the CPU.** OpenVINO INT8 is 2.1 times as fast as OpenVINO FP32 on the laptop but
+- **INT8 gains depend on the CPU.** OpenVINO INT8 is 1.9 times as fast as OpenVINO FP32 on the laptop but
   1.3 times on the Kaggle CPU. ONNX INT8 is faster than ONNX FP32 on the laptop and *slower* on Kaggle.
   A likely reason is hardware support for 8-bit arithmetic (AVX-512 VNNI), which the laptop has.
   Always benchmark on the target device.
-- **The INT8 method matters.** NNCF for OpenVINO loses no mAP50-95, ONNX Runtime's MinMax calibration
-  0.016 on the CPU, with the same calibration images and nearly the same layers kept in floating point.
+- **INT8 accuracy can depend on the CPU as well.** The same ONNX INT8 file scores 0.397 on the laptop but
+  0.385 on the Kaggle CPU. This fits a known limitation: without VNNI, ONNX Runtime's 8-bit
+  multiplications can overflow. OpenVINO INT8 stays at 0.401 on both.
+- **Memory follows the framework, not the model.** On the laptop CPU, PyTorch needs about 630 MB of RAM,
+  ONNX Runtime and OpenVINO about 145 to 205 MB.
 - **INT8 does not help on these GPUs.** It is the slowest GPU configuration on both. The likely reason is
   that ONNX Runtime's CUDA provider has few integer kernels. TensorRT was not tested.
 - **FP16 always halves the file, but does not always save time.** On the T4, ONNX FP16 is 1.3 times as fast
-  as FP32; on the RTX 3070 they are equal.
+  as FP32; on the RTX 3070 they are practically equal.
 - **Tracking identities are the weakest part.** Line counts are close to the truth (3 of 3 in, 9 of 10 out),
   but 26 people produce 53 unique tracks and the zone raises 26 alerts instead of 17. ByteTrack uses
   motion only, so a person often receives a new id after an occlusion. Appearance-based
@@ -204,6 +213,16 @@ The full configuration adds 15,000 CrowdHuman images and trains for up to 40 epo
 training took 94 minutes. The notebook
 detects the GPU, checks that it works, and chooses batch size and worker count from it.
 After changing the source, regenerate the notebook with `python scripts/build_notebook.py`.
+
+### Benchmark the trained models on your own machine
+
+Unzip `edge_surveillance_models.zip` from the Kaggle output into `artifacts/kaggle/`, then run:
+
+```bash
+edgesurv prepare --config configs/laptop.yaml
+edgesurv benchmark --config configs/laptop.yaml
+edgesurv report --config configs/laptop.yaml
+```
 
 ## Data and licences
 

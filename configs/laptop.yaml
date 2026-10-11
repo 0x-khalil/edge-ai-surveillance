@@ -1,0 +1,12 @@
+# Benchmark the models trained on Kaggle on a local machine, with the same test images.
+# Unzip edge_surveillance_models.zip into artifacts/kaggle, then run the stages
+# prepare, benchmark, track and report. No training or export is needed.
+extends: base.yaml
+
+paths:
+  dataset: data/surveillance_full
+  artifacts: artifacts/kaggle
+  results: results/laptop
+
+data:
+  stride: {train: 5, val: 5, test: 5}  # same MOT17 frames as kaggle.yaml

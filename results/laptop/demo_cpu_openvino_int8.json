@@ -1,0 +1,26 @@
+{
+  "source": "MOT17-09",
+  "runtime": {
+    "backend": "openvino",
+    "precision": "int8",
+    "device": "cpu"
+  },
+  "frames": 525,
+  "source_fps": 30.0,
+  "pipeline_fps_median": 54.8,
+  "people": {
+    "unique_tracks": 52,
+    "peak": 15
+  },
+  "lines": {
+    "Walkway": {
+      "in": 3,
+      "out": 9
+    }
+  },
+  "zones": {
+    "Store entrance": {
+      "alerts": 26
+    }
+  }
+}
