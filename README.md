@@ -115,10 +115,8 @@ to 15.4 ms. Full table: [results/laptop/RESULTS.md](results/laptop/RESULTS.md).
 | Intel CPU | OpenVINO INT8 | Fastest CPU option on both machines, less than 0.001 change in mAP50-95 |
 | NVIDIA GPU | ONNX FP16 | Fastest or joint fastest on both GPUs, half the file size, same accuracy |
 
-- **More varied data and longer training made the difference.** In the [smoke run](results/smoke/RESULTS.md),
-  five epochs on 394 MOT17 frames scored *below* the pretrained
-  model (mAP50 0.537 against 0.618). With 15,000 CrowdHuman images added and longer training, the
-  fine-tuned model is ahead on both test sequences. The gain is mostly recall (0.522 to 0.616).
+- **Fine-tuning helps on both unseen scenes.** mAP50 rises from 0.848 to 0.899 on MOT17-09 and from 0.538 to
+  0.634 on MOT17-13. The gain is mostly recall (0.522 to 0.616 overall), at slightly lower precision.
 - **INT8 gains depend on the CPU.** OpenVINO INT8 is 1.9 times as fast as OpenVINO FP32 on the laptop but
   1.3 times on the Kaggle CPU. ONNX INT8 is faster than ONNX FP32 on the laptop and *slower* on Kaggle.
   A likely reason is hardware support for 8-bit arithmetic (AVX-512 VNNI), which the laptop has.
